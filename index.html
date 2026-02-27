@@ -101,13 +101,15 @@ header::after{
 .stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px;}
 .stat-card{
   background:var(--card);border:1px solid var(--border2);border-radius:2px;
-  padding:16px;position:relative;overflow:hidden;
+  padding:16px;position:relative;overflow:visible;
+  box-shadow:inset 1px 0 0 rgba(0,255,65,0.2);
 }
 .stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:var(--matrix);opacity:0.5;}
+.stat-card.green::before,.stat-card.red::before,.stat-card.blue::before,.stat-card.gold::before{opacity:1;}
 .stat-card[onclick]:hover{transform:translateY(-2px);box-shadow:0 4px 20px rgba(0,255,65,0.15);}
 .filter-clear-inline{font-family:'Share Tech Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--loss);cursor:pointer;opacity:0.7;transition:opacity .15s;}
 .filter-clear-inline:hover{opacity:1;}
-.stat-card::after{content:'';position:absolute;top:0;left:0;width:1px;height:100%;background:var(--matrix);opacity:0.2;}
+/* stat-card left accent now via box-shadow */
 .stat-card.green::before{background:var(--win);}
 .stat-card.red::before{background:var(--loss);}
 .stat-card.blue::before{background:var(--blue);}
@@ -139,7 +141,7 @@ header::after{
 .ob-chart-wrap canvas { margin-top:10px; }
 
 /* ── TABS ── */
-.tabs{display:flex;gap:0;margin-bottom:20px;border:1px solid var(--border2);border-radius:2px;overflow:hidden;}
+.tabs{display:flex;gap:0;margin-bottom:16px;border:1px solid var(--border2);border-radius:2px;overflow:hidden;}
 .tab{
   flex:1;padding:12px;text-align:center;cursor:pointer;
   display:flex;align-items:center;justify-content:center;
@@ -1142,6 +1144,21 @@ header::after{
 }
 .filter-hint-toast.show { opacity:1;transform:translateX(-50%) translateY(0); }
 
+
+/* ── CUSTOM MATRIX TOOLTIPS ── */
+.m-tooltip { position:relative; }
+.m-tooltip::after {
+  content: attr(data-tip);
+  position:absolute;bottom:8px;left:50%;transform:translateX(-50%);
+  background:rgba(41,128,212,0.15);border:1px solid var(--blue);color:var(--blue);
+  font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:1px;
+  text-transform:uppercase;white-space:nowrap;padding:5px 10px;border-radius:2px;
+  box-shadow:0 0 10px rgba(41,128,212,0.2);
+  opacity:0;pointer-events:none;transition:opacity .15s;z-index:9999;
+}
+.m-tooltip::before { display:none; }
+.m-tooltip:hover::after { opacity:1; }
+
 </style>
 </head>
 <body>
@@ -1184,7 +1201,7 @@ header::after{
 
 <div class="ob-chart-wrap">
   <div class="wr-bar-label">// Win Rate by Session</div>
-  <canvas id="sessionChart" height="140" style="width:100%;display:block;cursor:pointer;" onclick="handleSessionChartClick(event)" onmousemove="handleSessionChartHover(event)" title="Click a session dot or label to filter"></canvas>
+  <canvas id="sessionChart" height="140" style="width:100%;display:block;cursor:pointer;" onclick="handleSessionChartClick(event)" onmousemove="handleSessionChartHover(event)"></canvas>
 </div>
 
 <div class="news-panel">
@@ -2391,11 +2408,11 @@ function renderStats() {
 
   document.getElementById('statsGrid').innerHTML = `
     <div class="stat-card gold"><div class="stat-label">// Win Rate</div><div class="stat-value gold-color">${wr}%</div></div>
-    <div class="stat-card green" style="cursor:pointer;" title="Click to filter Wins" onclick="filterAndGo({'fil-outcome':'Win'})"><div class="stat-label">// Wins</div><div class="stat-value win-color">${wins}</div><div class="stat-sub">of ${total} trades</div></div>
-    <div class="stat-card red" style="cursor:pointer;" title="Click to filter Losses" onclick="filterAndGo({'fil-outcome':'Loss'})"><div class="stat-label">// Losses</div><div class="stat-value loss-color">${losses}</div><div class="stat-sub">of ${total} trades</div></div>
+    <div class="stat-card green m-tooltip" style="cursor:pointer;" data-tip="click to filter" onclick="filterAndGo({'fil-outcome':'Win'})"><div class="stat-label">// Wins</div><div class="stat-value win-color">${wins}</div><div class="stat-sub">of ${total} trades</div></div>
+    <div class="stat-card red m-tooltip" style="cursor:pointer;" data-tip="click to filter" onclick="filterAndGo({'fil-outcome':'Loss'})"><div class="stat-label">// Losses</div><div class="stat-value loss-color">${losses}</div><div class="stat-sub">of ${total} trades</div></div>
     <div class="stat-card"><div class="stat-label">// Total Points</div><div class="stat-value ${totalPts>=0?'win-color':'loss-color'}">${totalPts>0?'+':''}${totalPts}</div><div class="stat-sub">$${(totalPts*20).toLocaleString()} / contract</div></div>
     <div class="stat-card gold"><div class="stat-label">// Avg Trade Quality</div><div class="stat-value gold-color">${avgOB}</div><div class="stat-sub">out of 5</div></div>
-    <div class="stat-card blue" style="cursor:pointer;" title="Click to filter No Trades" onclick="filterAndGo({'fil-outcome':'No Trade'})"><div class="stat-label">// No Trades</div><div class="stat-value blue-color">${nt}</div><div class="stat-sub">discipline days</div></div>
+    <div class="stat-card blue m-tooltip" style="cursor:pointer;" data-tip="click to filter" onclick="filterAndGo({'fil-outcome':'No Trade'})"><div class="stat-label">// No Trades</div><div class="stat-value blue-color">${nt}</div><div class="stat-sub">discipline days</div></div>
   `;
 
   const tot2 = (wins + losses + be) || 1;
